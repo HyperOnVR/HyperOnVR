@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/terminal.svg" alt="hyper@katana: whoami / about / focus / stack" width="100%">
+  <img src="assets/terminal.svg" alt="hyper@root: whoami / about / focus / stack" width="100%">
 </p>
 
 <p align="center">

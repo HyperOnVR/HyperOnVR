@@ -16,16 +16,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "hyper-header.gif"
 OUT = ROOT / "assets" / "hero.svg"
 
-COLS, ROWS = 288, 52
-CW, LH, FS = 3.75, 7.3, 6.3          # svg cell width, line height, font size
-N, FRAME_MS = 32, 140                # frames per loop, ms per frame
+COLS, ROWS = 456, 82
+CW, LH, FS = 2.37, 4.65, 4.05          # svg cell width, line height, font size
+N, FRAME_MS = 16, 220                # frames per loop, ms per frame
 RAMP = " .`'^,:;-~=+*icxoaO%8#@"            # dark -> bright
 TONES = [(0.0, "#363636"), (0.25, "#555555"), (0.42, "#7a7a7a"), (0.58, "#a0a0a0"), (0.74, "#c8c8c8"), (0.88, "#f2f2f2")]
 MASK_T = 65                          # source pixels darker than this = silhouette
 MOON = (440.0, 104.0, 80.0)           # centre x, centre y, radius in source pixels
 MODE = "image"                       # "image" = sample the banner, "procedural" = drawn sky
 IMG_GAMMA = 0.72
-EDGE_PCT = 14                        # % of cells drawn as outline glyphs
+EDGE_PCT = 11                        # % of cells drawn as outline glyphs
 
 rng = np.random.default_rng(11)
 
@@ -146,7 +146,7 @@ def main():
         chars[mask] = " "
         for k in range(P):                              # petals drift over everything
             x = int((px[k] + t * COLS * laps[k]) % COLS)
-            y = int(round(py[k] + 1.6 * np.sin(2 * np.pi * t * laps[k] + bob[k]))) % ROWS
+            y = int(round(py[k] + (ROWS / 22) * np.sin(2 * np.pi * t * laps[k] + bob[k]))) % ROWS
             chars[y, x] = pg[k]; v[y, x] = 0.85
         frames.append((chars, v))
 
@@ -160,7 +160,7 @@ def main_image():
     fog = 0.6 * periodic_noise(5, 3) + 0.4 * periodic_noise(13, 6)
     fog_w = np.linspace(0.03, 0.10, ROWS)[:, None]      # light touch, a bit heavier low down
 
-    P = 34
+    P = 60
     px = rng.random(P) * COLS; py = rng.random(P) * ROWS * 0.8
     laps = rng.integers(1, 3, P); bob = rng.random(P) * 2 * np.pi
     pg = rng.choice(list("',`."), P)
@@ -179,7 +179,7 @@ def main_image():
         v[has_edge] = np.maximum(v[has_edge], 0.62)          # outlines read bright
         for k in range(P):
             x = int((px[k] + t * COLS * laps[k]) % COLS)
-            y = int(round(py[k] + 1.6 * np.sin(2 * np.pi * t * laps[k] + bob[k]))) % ROWS
+            y = int(round(py[k] + (ROWS / 22) * np.sin(2 * np.pi * t * laps[k] + bob[k]))) % ROWS
             chars[y, x] = pg[k]; v[y, x] = 0.85
         frames.append((chars, v))
     write_svg(frames)

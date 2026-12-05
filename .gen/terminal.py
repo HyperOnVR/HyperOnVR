@@ -17,7 +17,7 @@ PAD_X, TOP = 28, 62
 LH, FS, CW = 22, 14, 8.43          # line height, font size, approx monospace advance
 TYPE_MS, CMD_PAUSE, OUT_PAUSE = 55, 350, 160
 
-PROMPT = [("hyper", "#e6e6e6"), ("@", "#5c5c5c"), ("katana", "#9a9a9a"), (" ~ ", "#5c5c5c"), ("$ ", "#e6e6e6")]
+PROMPT = [("hyper", "#e6e6e6"), ("@", "#5c5c5c"), ("root", "#9a9a9a"), (" ~ ", "#5c5c5c"), ("$ ", "#e6e6e6")]
 
 SCRIPT = [
     ("whoami", [
@@ -110,7 +110,7 @@ def main():
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="10" fill="#0b0b0b" stroke="#262626"/>
 <path d="M0.5 36 H{W - 0.5}" stroke="#1e1e1e"/>
 <circle cx="22" cy="18" r="5.5" fill="#3a3a3a"/><circle cx="40" cy="18" r="5.5" fill="#2c2c2c"/><circle cx="58" cy="18" r="5.5" fill="#1f1f1f"/>
-<text x="{W / 2}" y="22" fill="#5c5c5c" font-size="12" text-anchor="middle">hyper@katana: ~</text>
+<text x="{W / 2}" y="22" fill="#5c5c5c" font-size="12" text-anchor="middle">hyper@root: ~</text>
 {chr(10).join(body)}
 </svg>'''
     OUT.write_text(svg, encoding="utf-8")
