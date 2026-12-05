@@ -34,3 +34,8 @@ My motto is $\color{#9A9A9A}{\textsf{Quiet Code, Sharp Edges}}$. No noise, just 
   <img src="https://img.shields.io/badge/Unity-3A3A3A?style=for-the-badge&logoColor=9A9A9A&logo=unity" />
 </p>
 
+## $\color{#9A9A9A}{\textsf{Activity}}$
+
+<p align="center">
+  <img src="assets/city.svg" alt="My last year of GitHub contributions as a 3D ASCII city" width="100%">
+</p>
