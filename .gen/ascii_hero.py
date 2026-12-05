@@ -16,13 +16,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets" / "hyper-header.gif"
 OUT = ROOT / "assets" / "hero.svg"
 
-COLS, ROWS = 200, 36
-CW, LH, FS = 5.4, 10.5, 9.0          # svg cell width, line height, font size
-N, FRAME_MS = 40, 120                # frames per loop, ms per frame
-RAMP = " .`':-~=+*cxo%#@"            # dark -> bright
-TONES = [(0.0, "#3a3a3a"), (0.30, "#6a6a6a"), (0.55, "#a4a4a4"), (0.80, "#f0f0f0")]
+COLS, ROWS = 288, 52
+CW, LH, FS = 3.75, 7.3, 6.3          # svg cell width, line height, font size
+N, FRAME_MS = 32, 140                # frames per loop, ms per frame
+RAMP = " .`'^,:;-~=+*icxoaO%8#@"            # dark -> bright
+TONES = [(0.0, "#363636"), (0.25, "#555555"), (0.42, "#7a7a7a"), (0.58, "#a0a0a0"), (0.74, "#c8c8c8"), (0.88, "#f2f2f2")]
 MASK_T = 65                          # source pixels darker than this = silhouette
 MOON = (440.0, 104.0, 80.0)           # centre x, centre y, radius in source pixels
+MODE = "image"                       # "image" = sample the banner, "procedural" = drawn sky
+IMG_GAMMA = 0.72
+EDGE_PCT = 14                        # % of cells drawn as outline glyphs
 
 rng = np.random.default_rng(11)
 
@@ -49,7 +52,60 @@ def periodic_noise(cells_x, cells_y):
     return a * (1 - fy) + b * fy
 
 
+def source_frames():
+    """Every GIF frame, resized to the character grid with consistent tone mapping."""
+    from PIL import ImageFilter, ImageSequence
+    raw = [f.convert("L").filter(ImageFilter.UnsharpMask(1.2, 90, 2))
+           for f in ImageSequence.Iterator(Image.open(SRC))]
+    arrs = [np.asarray(f.resize((COLS, ROWS), Image.LANCZOS, reducing_gap=2.0), dtype=np.float32) / 255
+            for f in raw]
+    lo, hi = np.percentile(arrs[0], [3, 99.7])
+    return [np.clip((a - lo) / (hi - lo), 0, 1) ** IMG_GAMMA for a in arrs], edge_map(raw[0])
+
+
+def edge_map(img):
+    """Per-cell outline glyphs from Sobel gradients of the full-res frame ('' = no edge)."""
+    a = np.asarray(img, dtype=np.float32) / 255
+    a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(
+        __import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(0.8)), dtype=np.float32) / 255
+    gx = np.zeros_like(a); gy = np.zeros_like(a)
+    gx[1:-1, 1:-1] = (a[:-2, 2:] + 2 * a[1:-1, 2:] + a[2:, 2:]) - (a[:-2, :-2] + 2 * a[1:-1, :-2] + a[2:, :-2])
+    gy[1:-1, 1:-1] = (a[2:, :-2] + 2 * a[2:, 1:-1] + a[2:, 2:]) - (a[:-2, :-2] + 2 * a[:-2, 1:-1] + a[:-2, 2:])
+    h, w = a.shape
+    out = np.full((ROWS, COLS), "", dtype=object)
+    mag = np.hypot(gx, gy)
+    cy = np.linspace(0, h, ROWS + 1).astype(int); cx = np.linspace(0, w, COLS + 1).astype(int)
+    cell_mag = np.zeros((ROWS, COLS)); cell_ang = np.zeros((ROWS, COLS))
+    for r in range(ROWS):
+        for c in range(COLS):
+            m = mag[cy[r]:cy[r + 1], cx[c]:cx[c + 1]]
+            if m.size == 0:
+                continue
+            k = np.unravel_index(np.argmax(m), m.shape)
+            cell_mag[r, c] = m[k]
+            cell_ang[r, c] = np.arctan2(gy[cy[r]:cy[r + 1], cx[c]:cx[c + 1]][k], gx[cy[r]:cy[r + 1], cx[c]:cx[c + 1]][k])
+    thr = np.percentile(cell_mag, 100 - EDGE_PCT)
+    # gradient angle -> the edge runs perpendicular to it
+    ang = (np.degrees(cell_ang) + 180) % 180
+    for r in range(ROWS):
+        for c in range(COLS):
+            if cell_mag[r, c] < thr:
+                continue
+            a_ = ang[r, c]
+            if a_ < 22.5 or a_ >= 157.5:
+                out[r, c] = "|"
+            elif a_ < 67.5:
+                out[r, c] = "\\"
+            elif a_ < 112.5:
+                out[r, c] = "_"
+            else:
+                out[r, c] = "/"
+    return out
+
+
 def main():
+    if MODE == "image":
+        return main_image()
     mask, sw, sh = silhouette()
     X = (np.arange(COLS) + 0.5) / COLS * sw
     Y = (np.arange(ROWS) + 0.5) / ROWS * sh
@@ -65,11 +121,11 @@ def main():
     fog = 0.6 * periodic_noise(5, 3) + 0.4 * periodic_noise(13, 6)
     fog_w = (0.25 + 0.35 * np.clip(YY / sh, 0, 1))
 
-    S = 55                                              # stars, top of sky only
+    S = 90                                              # stars, top of sky only
     sx = rng.integers(0, COLS, S); sy = rng.integers(0, int(ROWS * 0.45), S)
     sph = rng.integers(0, N, S); slen = rng.integers(N // 3, N, S)
 
-    P = 22                                              # wind-blown petals
+    P = 34                                              # wind-blown petals
     px = rng.random(P) * COLS; py = rng.random(P) * ROWS * 0.8
     laps = rng.integers(1, 3, P); bob = rng.random(P) * 2 * np.pi
     pg = rng.choice(list("',`."), P)
@@ -94,6 +150,38 @@ def main():
             chars[y, x] = pg[k]; v[y, x] = 0.85
         frames.append((chars, v))
 
+    write_svg(frames)
+
+
+def main_image():
+    """Detail mode: the banner itself, sampled per cell, plus drifting fog and petals."""
+    src, edges = source_frames()
+    has_edge = edges != ""
+    fog = 0.6 * periodic_noise(5, 3) + 0.4 * periodic_noise(13, 6)
+    fog_w = np.linspace(0.03, 0.10, ROWS)[:, None]      # light touch, a bit heavier low down
+
+    P = 34
+    px = rng.random(P) * COLS; py = rng.random(P) * ROWS * 0.8
+    laps = rng.integers(1, 3, P); bob = rng.random(P) * 2 * np.pi
+    pg = rng.choice(list("',`."), P)
+    ramp = np.array(list(RAMP))
+
+    frames = []
+    for i in range(N):
+        t = i / N
+        img = src[int(i * len(src) / N)]
+        f = np.roll(fog, int(round(t * COLS)), axis=1)
+        v = np.clip(img + fog_w * (f - 0.45) * (img > 0.08), 0, 1)   # fog never fills silhouettes
+        idx = np.minimum((v * len(RAMP)).astype(int), len(RAMP) - 1)
+        chars = ramp[idx]
+        chars[img < 0.16] = " "
+        chars[has_edge] = edges[has_edge]
+        v[has_edge] = np.maximum(v[has_edge], 0.62)          # outlines read bright
+        for k in range(P):
+            x = int((px[k] + t * COLS * laps[k]) % COLS)
+            y = int(round(py[k] + 1.6 * np.sin(2 * np.pi * t * laps[k] + bob[k]))) % ROWS
+            chars[y, x] = pg[k]; v[y, x] = 0.85
+        frames.append((chars, v))
     write_svg(frames)
 
 
