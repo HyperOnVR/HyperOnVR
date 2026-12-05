@@ -25,20 +25,17 @@ My motto is $\color{#9A9A9A}{\textsf{Quiet Code, Sharp Edges}}$. No noise, just 
 
 ## $\color{#9A9A9A}{\textsf{Projects}}$
 
-- $\color{#9A9A9A}{\textsf{Anvil}}$ a fork of DeepCode with the UI rebuilt to feel like a proper agent, Cursor-style. [Repo](https://github.com/HyperOnVR/Anvil)
-- $\color{#9A9A9A}{\textsf{dphtoolkit}}$ a browser toolkit. [Repo](https://github.com/HyperOnVR/dphtoolkit)
+- $\color{#9A9A9A}{\textsf{Anvil}}$ a fork of DeepCode with the UI rebuilt to feel like a proper agent, Cursor-style. <a href="https://github.com/HyperOnVR/Anvil"><img src="https://img.shields.io/badge/Repo-9A9A9A?style=flat-square&logo=github&logoColor=0d0d0d" alt="Repo" align="center"></a>
+- $\color{#9A9A9A}{\textsf{dphtoolkit}}$ a browser toolkit. <a href="https://github.com/HyperOnVR/dphtoolkit"><img src="https://img.shields.io/badge/Repo-9A9A9A?style=flat-square&logo=github&logoColor=0d0d0d" alt="Repo" align="center"></a>
 
 ## $\color{#9A9A9A}{\textsf{Stack}}$
 
 <p>
-  <img src="https://img.shields.io/badge/Python-0d0d0d?style=for-the-badge&logo=python&logoColor=white" />
-  <img src="https://img.shields.io/badge/JavaScript-0d0d0d?style=for-the-badge&logo=javascript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Lua-0d0d0d?style=for-the-badge&logo=lua&logoColor=white" />
-  <img src="https://img.shields.io/badge/HTML-0d0d0d?style=for-the-badge&logo=html5&logoColor=white" />
-  <img src="https://img.shields.io/badge/C%23-0d0d0d?style=for-the-badge&logo=dotnet&logoColor=white" />
-  <img src="https://img.shields.io/badge/Unity-0d0d0d?style=for-the-badge&logo=unity&logoColor=white" />
+  <img src="https://img.shields.io/badge/Python-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=python" />
+  <img src="https://img.shields.io/badge/JavaScript-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=javascript" />
+  <img src="https://img.shields.io/badge/Lua-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=lua" />
+  <img src="https://img.shields.io/badge/HTML-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=html5" />
+  <img src="https://img.shields.io/badge/C%23-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=dotnet" />
+  <img src="https://img.shields.io/badge/Unity-9A9A9A?style=for-the-badge&logoColor=0d0d0d&logo=unity" />
 </p>
 
----
-
-<p align="center"><sub>静かに、鋭く</sub></p>
