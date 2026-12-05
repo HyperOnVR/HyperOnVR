@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.gif" alt="Hyper" width="100%">
+  <img src="assets/hyper-header.gif" alt="Hyper" width="100%">
 </p>
 
 <p align="center">
