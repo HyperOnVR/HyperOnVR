@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="A samurai on a rock beneath the moon, drawn in drifting ASCII" width="100%">
+  <img src="assets/hero.svg" alt="HYPER, a 3D block of ASCII swaying in space" width="100%">
 </p>
 
 <p align="center">
