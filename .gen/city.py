@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "city.svg"
 USER = os.environ.get("CITY_USER", "HyperOnVR")
 
-COLS, ROWS = 300, 44
-CW, LH, FS = 3.6, 6.56, 5.95
+COLS, ROWS = 200, 27
+CW, LH, FS = 5.4, 9.84, 8.9
 N, FRAME_MS = 72, 60                       # 4.3 s loop
 RAMP = " .,:;-=+*cxoaO#%@"
 TONES = [(0.0, "#262626"), (0.16, "#3e3e3e"), (0.30, "#5c5c5c"), (0.46, "#828282"),
@@ -63,8 +63,17 @@ def contributions():
 
 
 # ---------------------------------------------------------------- scene
+def level_of(grid):
+    """0..1 per day. Scaled to the 90th percentile of active days so one huge
+    day doesn't flatten everything else; log so small days still show."""
+    active = grid[grid > 0]
+    ref = max(np.percentile(active, 90) if active.size else 4, 4)
+    return np.clip(np.log1p(np.maximum(grid, 0)) / np.log1p(ref), 0, 1)
+
+
 def heights(grid):
-    h = np.where(grid > 0, FLOOR_H + (MAX_H - FLOOR_H) * np.log1p(grid) / np.log1p(max(grid.max(), 4)), FLOOR_H)
+    lvl = level_of(grid)
+    h = np.where(grid > 0, 0.9 + (MAX_H - 0.9) * lvl, FLOOR_H)
     return np.where(grid < 0, 0.0, h)
 
 
@@ -103,13 +112,13 @@ def render(t, sdf, h, grid):
     W, D = h.shape
     centre = np.array([W / 2, 0.6, D / 2])
     yaw = 0.022 * np.sin(2 * np.pi * t)
-    pitch = np.radians(52 + 3 * np.sin(4 * np.pi * t))
-    dist = 36.0
+    pitch = np.radians(40 + 3 * np.sin(4 * np.pi * t))
+    dist = 40.0
     cam = centre + dist * np.array([np.sin(yaw) * np.cos(pitch), np.sin(pitch), -np.cos(yaw) * np.cos(pitch)])
-    r, u, f = look_at(cam, centre + np.array([0, 0.4, 0]))
+    r, u, f = look_at(cam, centre + np.array([0, 1.0, 0]))
 
     aspect = (COLS * CW) / (ROWS * LH)
-    fov = 0.215
+    fov = 0.175
     sx = ((np.arange(COLS) + 0.5) / COLS * 2 - 1) * fov * aspect
     sy = (1 - (np.arange(ROWS) + 0.5) / ROWS * 2) * fov
     SX, SY = np.meshgrid(sx, sy)
@@ -149,17 +158,19 @@ def render(t, sdf, h, grid):
     # towers glow from their contribution level; tops brightest
     i = np.clip(np.floor(p[..., 0]).astype(int), 0, W - 1)
     j = np.clip(np.floor(p[..., 2]).astype(int), 0, D - 1)
-    level = np.clip(np.log1p(np.maximum(grid[i, j], 0)) / np.log1p(max(grid.max(), 4)), 0, 1)
+    level = LEVEL[i, j]
     top = n[..., 1] > 0.9
     glow = level * (0.55 + 0.35 * top)
 
-    lum = 0.07 + 0.38 * diff + 0.35 * spec + glow + 0.55 * scan * (0.35 + level)
-    lum = np.where(level > 0, lum, lum * 0.75)          # empty days sit back
-    return hit, np.clip(lum, 0, 1) ** 0.75
+    lum = 0.14 + 0.45 * diff + 0.35 * spec + 1.1 * glow + 0.6 * scan * (0.35 + level)
+    lum = np.where(level > 0, lum, lum * 0.85)          # empty days sit back
+    return hit, np.clip(lum, 0, 1) ** 0.62
 
 
 def main():
+    global LEVEL
     grid, total = contributions()
+    LEVEL = level_of(grid)
     h = heights(grid)
     sdf = make_sdf(h)
     ramp = np.array(list(RAMP))
