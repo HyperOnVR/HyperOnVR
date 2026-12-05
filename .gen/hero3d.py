@@ -21,7 +21,7 @@ WORD = "HYPER"
 FONT_FILE = "C:/Windows/Fonts/ariblk.ttf"
 COLS, ROWS = 300, 50
 CW, LH, FS = 3.6, 6.56, 5.95                 # svg cell width / line height / font size
-N, FRAME_MS = 48, 90                       # 4.2 s loop
+N, FRAME_MS = 96, 45                       # 4.3 s loop, ~22 fps
 DEPTH = 0.30                               # half thickness of the extrusion
 RAMP = " .,:;-=+*cxoaO#%@"
 BG_RAMP = " .'`"
