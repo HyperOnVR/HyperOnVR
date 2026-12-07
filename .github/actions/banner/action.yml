@@ -1,0 +1,59 @@
+name: Repo banner
+description: >
+  Renders the animated 3D ASCII README banner (.gen/word3d.py) for the calling repo
+  and commits it to .github/banner.svg. Runs on Windows: the font is Arial Black.
+
+inputs:
+  title:
+    description: Word shown in the banner, e.g. PIZZAROUTER
+    required: true
+  path:
+    description: Where the banner is written
+    default: .github/banner.svg
+  commit:
+    description: Commit and push the banner if it changed
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+
+    - name: Install generator deps
+      shell: bash
+      run: pip install --quiet numpy==2.3.5 pillow==12.3.0 scipy==1.18.1
+
+    - name: Render banner
+      shell: bash
+      env:
+        GEN_DIR: ${{ github.action_path }}/../../../.gen
+        TITLE: ${{ inputs.title }}
+        OUT: ${{ inputs.path }}
+        REPO: ${{ github.event.repository.name }}
+      run: |
+        python - <<'PY'
+        import os, sys
+        from pathlib import Path
+        sys.path.insert(0, os.environ["GEN_DIR"])
+        from word3d import Word3D
+        out = Path(os.environ["OUT"])
+        out.parent.mkdir(parents=True, exist_ok=True)
+        # same settings as .gen/repo_banners.py
+        Word3D(os.environ["TITLE"], out, cols=260, rows=40, cw=4.15, lh=7.57, fs=6.85,
+               frames=72, frame_ms=60, dust=70, seed=len(os.environ["REPO"])).build()
+        PY
+
+    - name: Commit if changed
+      if: inputs.commit == 'true'
+      shell: bash
+      env:
+        OUT: ${{ inputs.path }}
+      run: |
+        git add -- "$OUT"
+        if git diff --cached --quiet -- "$OUT"; then echo "banner unchanged"; exit 0; fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "Rebuild README banner"
+        git push
